@@ -1332,11 +1332,31 @@ class Main(Activity):
         screen.set_flex_flow(lv.FLEX_FLOW.COLUMN)
         screen.set_style_pad_all(8, lv.PART.MAIN)
 
-        back_btn = lv.button(screen)
+        top_bar = lv.obj(screen)
+        top_bar.set_width(lv.pct(100))
+        top_bar.set_height(lv.SIZE_CONTENT)
+        top_bar.set_style_border_width(0, lv.PART.MAIN)
+
+        back_btn = lv.button(top_bar)
+        back_btn.align(lv.ALIGN.LEFT_MID, 0, 0)
         back_lbl = lv.label(back_btn)
         back_lbl.set_text("< Terug")
         back_btn.add_event_cb(lambda e: self.finish(), lv.EVENT.CLICKED, None)
         mpos.ui.add_focus_highlight(back_btn)
+
+        # A plain button instead of lv.switch: a switch is an "editable"
+        # widget in the joystick focus-group, and simply landing focus on it
+        # can flip it into edit-mode (which for a switch means toggling it)
+        # without an explicit A-press. A button only ever reacts to a real
+        # CLICKED event.
+        follow_btn = lv.button(top_bar)
+        follow_btn.align(lv.ALIGN.RIGHT_MID, 0, 0)
+        follow_btn_lbl = lv.label(follow_btn)
+        self._set_follow_btn_state(follow_btn, follow_btn_lbl, event.guid in self.followed)
+        follow_btn.add_event_cb(
+            lambda e, ev=event, btn=follow_btn, lbl=follow_btn_lbl: self._toggle_follow(ev, btn, lbl),
+            lv.EVENT.CLICKED, None)
+        mpos.ui.add_focus_highlight(follow_btn)
 
         title = lv.label(screen)
         title.set_text(event.title)
@@ -1355,25 +1375,6 @@ class Main(Activity):
             persons_lbl.set_long_mode(lv.label.LONG_MODE.WRAP)
             persons_lbl.set_width(lv.pct(95))
             persons_lbl.set_text("Door: " + event.persons)
-
-        follow_row = lv.obj(screen)
-        follow_row.set_width(lv.pct(100))
-        follow_row.set_height(lv.SIZE_CONTENT)
-        follow_row.set_style_border_width(0, lv.PART.MAIN)
-
-        # A plain button instead of lv.switch: a switch is an "editable"
-        # widget in the joystick focus-group, and simply landing focus on it
-        # can flip it into edit-mode (which for a switch means toggling it)
-        # without an explicit A-press. A button only ever reacts to a real
-        # CLICKED event.
-        follow_btn = lv.button(follow_row)
-        follow_btn.align(lv.ALIGN.RIGHT_MID, 0, 0)
-        follow_btn_lbl = lv.label(follow_btn)
-        self._set_follow_btn_state(follow_btn, follow_btn_lbl, event.guid in self.followed)
-        follow_btn.add_event_cb(
-            lambda e, ev=event, btn=follow_btn, lbl=follow_btn_lbl: self._toggle_follow(ev, btn, lbl),
-            lv.EVENT.CLICKED, None)
-        mpos.ui.add_focus_highlight(follow_btn)
 
         # Fake bold: this font set ships no bold cut, so a second label drawn
         # 1px to the right of the first thickens the strokes enough to read
